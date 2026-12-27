@@ -1,112 +1,142 @@
-![Project Logo](./resources/logo.png)
+<p align="center">
+  <img src="./resources/logo.png" alt="Dota Shuffle" width="96">
+</p>
 
-# Dota 2 Shuffler MMR
+<h1 align="center">Dota Shuffle · Web App</h1>
 
-Application to register 10 players and balance them into two teams based on MMR, minimizing the difference between teams.
+<p align="center">
+  Angular app that registers 10 Dota 2 players and splits them into two teams with the smallest possible MMR gap.
+</p>
+
+<p align="center">
+  <a href="https://dota.bbg.pe"><img src="https://img.shields.io/badge/live_demo-dota.bbg.pe-2ea44f?style=flat-square" alt="Live demo"></a>
+  <img src="https://img.shields.io/badge/Angular-17-DD0031?style=flat-square&logo=angular&logoColor=white" alt="Angular 17">
+  <img src="https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS 3">
+  <img src="https://img.shields.io/badge/TypeScript-5.4-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.4">
+  <img src="https://img.shields.io/badge/nginx-alpine-009639?style=flat-square&logo=nginx&logoColor=white" alt="nginx">
+</p>
+
+> **Live demo:** <https://dota.bbg.pe>
+
+## About
+
+Dota Shuffle is a small portfolio app for organizing inhouse Dota 2 matches. You enter ten players with their MMR, and
+the app tries every possible 5 vs 5 split and picks the one where the two teams' total MMR is closest. The player
+list is kept in the browser (`localStorage`), so no account or backend is needed to use the balancer.
+
+The app also reports anonymous usage counters (visits, shuffles, total MMR shuffled) to the
+[Metrics API](https://github.com/luis122448/metrics-fastapi) and shows them live over a WebSocket.
+
+```mermaid
+flowchart LR
+    browser([Browser]) -->|HTTPS| web[nginx + Angular 17<br/>dota-shuffle-angular]
+    web -->|"/backend-metrics-api"| api[FastAPI<br/>metrics-fastapi]
+    web -->|"/backend-metrics-ws (WebSocket)"| api
+    api --> db[(SQLite)]
+    classDef current fill:#2563eb,stroke:#1e40af,color:#fff
+    class web current
+```
 
 ## Features
-- UI built with HTML, CSS and TailwindCSS.
-- Routing and navigation with Angular Router.
-- Nginx reverse proxy for dynamic backend routing at runtime.
-- Automated build and deployment with Docker, Harbor and GitLab CI/CD (git.bbg.pe) to Kubernetes.
-- Dark mode support.
 
-## Environment Setup
+- **Player list**: add, edit and delete players (name and MMR). Each player gets the matching Dota 2 rank medal.
+  The list is saved in `localStorage`, and ten sample players are loaded whenever the saved list is empty.
+- **Balanced shuffle**: with ten players registered, it evaluates every combination and assigns the split with the
+  smallest MMR difference. Pressing shuffle again cycles through the best, second-best and third-best splits.
+- **Lock and unlock teams**: unlock to drag and drop players between teams (Angular CDK), then lock again to shuffle
+  the remaining players around them. The MMR totals and the difference are recalculated on every change.
+- **Highest MMR marker** on each team.
+- **Screenshot of the teams**: download it as an image or copy it to the clipboard (ngx-capture).
+- **Live metrics panel** ("Transformation by the numbers") fed by the Metrics API WebSocket.
+- **Light and dark themes**, a changelog dialog, credits and a Discord invite dialog.
 
-1. **Clone the repository**
-    ```bash
-    git clone https://github.com/luis122448/dota-shuffle-angular.git
-    cd dota-shuffle-angular
-    ```
+## Tech stack
 
-2. **Run the bootstrap script**
-    ```bash
-    ./dev-install.sh
-    ```
+| Area | Technology |
+|------|------------|
+| Framework | Angular 17.3, RxJS 7.8, TypeScript 5.4 |
+| UI | Tailwind CSS 3, Flowbite, Angular CDK (drag and drop, dialogs), Font Awesome |
+| Extras | ngx-capture (screenshots), ngx-cookie-service |
+| Serving | nginx (alpine) with a runtime-templated proxy to the Metrics API |
+| Build | Node 22, multi-stage Docker image |
 
-3. **Start the development server**
-    ```bash
-    ./dev-init.sh
-    ```
+## Getting started locally
 
-## Deployment
+**Prerequisites:** Node.js 22. The [Metrics API](https://github.com/luis122448/metrics-fastapi) on
+`http://localhost:8000` is optional: without it the balancer still works, only the metrics panel stays empty.
 
-The application is deployed from the self-hosted **bbg.pe** platform. GitHub is kept as a public mirror.
+```bash
+git clone https://github.com/luis122448/dota-shuffle-angular.git
+cd dota-shuffle-angular
+npm ci
+npm start            # ng serve on http://localhost:4200
+```
 
-| Component | Location |
-|-----------|----------|
-| Source (CI/CD) | GitLab: https://git.bbg.pe/portfolio/ng-dota-shuffle |
-| Mirror | GitHub: https://github.com/luis122448/dota-shuffle-angular |
-| Image registry | Harbor: `harbor.bbg.pe/my-portfolio/ng-dota-shuffle` |
-| Cluster | Kubernetes `local-ha-admin`, namespace `my-portfolio` (arm64 nodes) |
-| Manifests | `k8s-cluster-config/apps/local/my-portfolio/ng-dota-shuffle` (Kustomize) |
-| Production URL | https://dota.bbg.pe |
-| Development URL | https://dota.test.bbg.pe |
+The helper scripts do the same: `./dev-install.sh` installs Node 22 through NVM, the Angular CLI and the
+dependencies, and `./dev-init.sh` starts `ng serve`.
 
-### Pipeline (`.gitlab-ci.yml`)
+In development the app calls `http://localhost:8000` and `ws://localhost:8000` directly
+(`src/environments/environment.development.ts`). The production build calls the relative paths
+`/backend-metrics-api` and `/backend-metrics-ws`, which nginx proxies.
+
+Production build: `npm run build` (output in `dist/dota-shuffle-angular/browser`).
+
+### Docker
+
+```bash
+docker build -t dota-shuffle-angular .
+docker run --rm -p 4203:80 \
+  -e API_URL_METRICS=http://<backend-host>:8083/app \
+  -e WS_URL_METRICS=http://<backend-host>:8083/app \
+  dota-shuffle-angular
+```
+
+Or with Docker Compose, which reads the same variables from `.env` and publishes port `4203`:
+
+```bash
+cp .env.example .env   # fill in API_URL_METRICS and WS_URL_METRICS
+docker compose up -d
+```
+
+`./dev-deploy.sh` builds the image with `build-release.sh`, pushes it to a local registry on `localhost:5000` and runs it
+on port `4203`, pointing at `http://host.docker.internal:8000` by default.
+
+## Configuration
+
+The container's `entrypoint.sh` renders `nginx/conf.d/default.conf.template` with `envsubst` at startup.
+
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `API_URL_METRICS` | Metrics API base URL. nginx proxies `/backend-metrics-api` to it | `http://<backend-host>:8083/app` |
+| `WS_URL_METRICS` | Metrics API base URL for the WebSocket. nginx proxies `/backend-metrics-ws` to it with the upgrade headers | `http://<backend-host>:8083/app` |
+
+## CI/CD and deployment
+
+The app is built and deployed from a self-hosted GitLab instance. GitHub holds the same history as a public mirror.
+
+The pipeline (`.gitlab-ci.yml`) has three stages:
 
 | Branch | Build | Deploy |
 |--------|-------|--------|
-| `main` | `harbor.bbg.pe/my-portfolio/ng-dota-shuffle:1.0.<pipeline_iid>` and `:production` | automatic |
-| `develop` | `...:1.0.<pipeline_iid>` and `:development` | manual |
+| `main` | `build-release.sh` builds an arm64 image tagged `1.0.<pipeline>` and `production`, and pushes it to a private registry | automatic: `kubectl set image` and `kubectl rollout status` on Kubernetes |
+| `develop` | same, tagged `development` | manual |
 
-CI/CD variables are defined at the **`portfolio` GitLab group** level: `DOCKER_REGISTRY_CLOUD`, `DOCKER_USERNAME_CLOUD`, `DOCKER_PASSWORD_CLOUD`, `DOCKER_PROJECT_CLOUD` (`my-portfolio`), `KUBE_NAMESPACE` (`my-portfolio`) and `KUBE_CONFIG` (base64 kubeconfig of the `gitlab-deployer` ServiceAccount, context `ctx-production`).
+`build-release.sh` also writes the version and build date into `src/environments/version.ts`. Registry credentials,
+the target namespace and the kubeconfig come from GitLab CI/CD variables and are never stored in the repository.
+In production the app is served at <https://dota.bbg.pe>.
 
-1. `build-*` runs `build-release.sh`, which writes `src/environments/version.ts` and pushes the image to Harbor (arm64).
-2. `deploy-*` runs `kubectl set image` with the exact version of the pipeline and waits for `kubectl rollout status`.
-3. `notify-*` prints the URL to verify.
+## Related repositories
 
-### Release flow
+| Repository | Role | Stack |
+|------------|------|-------|
+| [dota-shuffle-angular](https://github.com/luis122448/dota-shuffle-angular) | Team balancer web app ([dota.bbg.pe](https://dota.bbg.pe)) | Angular 17 · Tailwind CSS |
+| [metrics-fastapi](https://github.com/luis122448/metrics-fastapi) | Usage metrics API used by this app ([metrics.bbg.pe/docs](https://metrics.bbg.pe/docs)) | FastAPI · SQLite |
 
-Push to both remotes so GitLab (which deploys) and GitHub stay in sync:
+Both are part of the portfolio at [bbg.pe](https://bbg.pe).
 
-```bash
-git remote add gitlab https://git.bbg.pe/portfolio/ng-dota-shuffle.git   # once
-git push origin main
-git push gitlab main   # triggers build + deploy
-```
+## Author
 
-### Verify the deployment
+**Luis Antonio Calvo Quispe** · BBG Software
 
-```bash
-kubectl --context local-ha-admin -n my-portfolio get deploy,pods -l app=ng-dota-shuffle
-kubectl --context local-ha-admin -n my-portfolio get deploy ng-dota-shuffle-deployment \
-  -o jsonpath='{.spec.template.spec.containers[0].image}'
-curl -I https://dota.bbg.pe
-```
-
-### Runtime configuration
-
-Nginx serves the Angular build and proxies the metrics backend. The URLs are injected at container start (`entrypoint.sh` + `envsubst`):
-
-| Variable | Used for | Cluster value |
-|----------|----------|---------------|
-| `API_URL_METRICS` | `/backend-metrics-api` | `http://py-metrics-fastapi-service.my-portfolio.svc.cluster.local:8083/app` |
-| `WS_URL_METRICS` | `/backend-metrics-ws` (WebSocket) | same as above |
-
-### Docker Compose (standalone)
-
-1. **Copy and configure environment variables**
-    ```bash
-    cp .env.example .env
-    # Fill in API_URL_METRICS and WS_URL_METRICS
-    ```
-
-2. **Run with Docker Compose**
-    ```bash
-    docker-compose up -d
-    ```
-
-## Local Docker Testing
-
-To build and test the Docker image locally using a local registry:
-
-```bash
-./dev-deploy.sh
-```
-
-## Contributing
-Contributions are welcome. Feel free to improve this project, add new features or fix identified issues. To contribute, create a Pull Request or open an Issue.
-
-## License
-This project is licensed under the MIT License.
+- Portal: <https://bbg.pe>
+- GitHub: [@luis122448](https://github.com/luis122448)
