@@ -30,7 +30,7 @@
         </h3>
         <time
           class="block mb-3 text-sm font-normal leading-none text-gray-500 dark:text-gray-400"
-          >{{ "Released on " + (item.date | date : "mediumDate") }}</time
+          >{{ "Released on " + (item.date | date : "mediumDate" : "UTC") }}</time
         >
         <div>
           <ul

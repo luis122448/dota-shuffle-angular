@@ -93,6 +93,21 @@ export class DialogChangelogComponent {
         '🔧 Fixed duplication of the last player when deleting and adding new players.',
         '⚙️ Improved data synchronization across all player groups.'
       ]
+    },
+    {
+      id: 8,
+      title: 'Epic Refresh & Security Update 🛡️',
+      date: new Date('2026-12-27'),
+      description: 'A new Radiant vs Dire look, live metrics back on screen, better mobile layout and up-to-date security patches.',
+      version: '1.6.0',
+      features: [
+        '🌄 New background: official Radiant vs Dire artwork',
+        '📊 Live metrics are visible again (views, shuffles, MMR, uptime)',
+        '📱 Header, footer and dialogs fit small screens',
+        '🎨 Slim scrollbars that match the dark theme',
+        '📸 Capture menu no longer opens empty',
+        '🛡️ Dependencies updated with security patches'
+      ]
     }
   ];
 
