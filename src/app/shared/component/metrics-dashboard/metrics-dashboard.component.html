@@ -1,5 +1,5 @@
-<main class="min-w-[380px] max-w-[480px] h-auto mx-auto">
-  <section class="h-10 fkex flex-col">
+<main class="w-full max-w-[480px] h-auto mx-auto">
+  <section class="h-10 flex flex-col">
     <h2 class="text-slate-800 dark:text-gray-200 font-bold text-xl text-center">
       Transformation by the numbers
     </h2>
@@ -20,25 +20,17 @@
           size="xl"
           class="text-sky-600 dark:text-sky-500"
         ></fa-icon>
-        <div
-          class="w-auto h-16 flex items-center"
-          [ngSwitch]="item.metrics_type"
-        >
-          <h3 *ngSwitchCase="'INTEGER'"
+        <div class="w-auto h-16 flex items-center">
+          <h3
             class="text-slate-800 dark:text-gray-200 text-xl font-extrabold text-nowrap"
           >
-            {{ item.value_integer | numberFormat }}
-          </h3>
-          <h3 *ngSwitchCase="'FLOAT'"
-            class="text-slate-800 dark:text-gray-200 text-xl font-extrabold text-nowrap"
-          >
-            {{ item.value_float | numberFormat }}
+            {{ item.value_integer ?? item.value_float | numberFormat }}{{ (item.name || item.metrics_type) === 'Uptime' ? '%' : '' }}
           </h3>
         </div>
       </div>
       <div class="w-20 h-auto">
         <p class="text-slate-800 dark:text-gray-300 text-sm text-center">
-          {{ item.name }}
+          {{ item.name || item.metrics_type }}
         </p>
       </div>
     </article>

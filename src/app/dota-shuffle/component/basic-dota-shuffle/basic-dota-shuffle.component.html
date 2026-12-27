@@ -12,7 +12,7 @@
       class="h-[590px] sm:h-auto space-y-2 items-center py-2 max-w-[320px] mx-auto"
     >
       <div class="flex flex-row justify-between">
-        <h2 class="text-inline-md font-bold">No asignado</h2>
+        <h2 class="text-inline-md font-bold">Unassigned</h2>
         <h2 class="text-inline-md font-bold">
           <span
             class="bg-red-100 text-red-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-red-900 dark:text-red-300"
@@ -88,13 +88,11 @@
           optionBtn="capture"
           colorBtn="green"
           [responsiveBtn]="true"
-          (click)="toggleMenu()"
           >Capture
         </app-button-standard>
         <ng-template #capture>
           <div
             class="bg-green-700 text-white flex flex-col items-start rounded"
-            *ngIf="menuOpen"
             cdkMenu
           >
             <app-button-standard
@@ -127,7 +125,7 @@
         <h2 class="text-inline-md font-semibold">
           Team N°1
           <span
-            *ngIf="diff < 0"
+            *ngIf="diff < 0 && total1 + total2 > 0"
             class="bg-green-100 text-green-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-green-900 dark:text-green-300"
             >First Win!</span
           >
@@ -171,7 +169,7 @@
         <h2 class="text-inline-md font-semibold">
           Team N°2
           <span
-            *ngIf="diff >= 0"
+            *ngIf="diff >= 0 && total1 + total2 > 0"
             class="bg-green-100 text-green-800 text-sm font-medium me-2 px-2.5 py-0.5 rounded dark:bg-green-900 dark:text-green-300"
             >First Win!</span
           >

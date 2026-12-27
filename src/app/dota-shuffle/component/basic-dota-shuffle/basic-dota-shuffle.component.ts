@@ -28,7 +28,6 @@ export class BasicDotaShuffleComponent {
   diff: number = 0;
   difference: string = '';
   countPlayersNotInTeam: number = 0;
-  menuOpen = false;
   actionText = 'Capture';
   unlock = signal(false);
 
@@ -62,10 +61,6 @@ export class BasicDotaShuffleComponent {
     );
   }
 
-  toggleMenu() {
-    this.menuOpen = !this.menuOpen;
-  }
-
   onCapture(action: 'download' | 'copy' = 'download') {
     this.captureService
       .getImage(this.captureArea.nativeElement, true)
@@ -75,7 +70,6 @@ export class BasicDotaShuffleComponent {
         } else if (action === 'copy') {
           this.copyImageToClipboard(img);
         }
-        this.menuOpen = false; // Close menu after action
       });
   }
 
@@ -189,14 +183,12 @@ export class BasicDotaShuffleComponent {
 
     const previousContainerData = event.previousContainer.data;
     const movedItem = previousContainerData[event.previousIndex];
-    console.log('Elemento movido:', movedItem);
     if (event.previousContainer === event.container) {
       moveItemInArray(
         event.container.data,
         event.previousIndex,
         event.currentIndex
       );
-      console.log('Mismo contenedor');
       this.onCalculate();
     } else {
       transferArrayItem(
@@ -207,13 +199,9 @@ export class BasicDotaShuffleComponent {
       );
 
       this.playerDataSouce.movePlayer(movedItem.id, team);
-      console.log(`Moviendo player ${movedItem.id} a equipo ${team}`);
 
       this.onCalculate();
-      console.log('Diferente contenedor');
     }
-
-    console.log(event);
   }
 
   onEventCalculate($event: boolean) {

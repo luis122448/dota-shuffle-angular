@@ -47,8 +47,12 @@ deploy-prod:
     - export KUBE_CONTEXT="ctx-production"
     - mkdir -p ~/.kube
     - echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
+    - export VERSION="1.0.${CI_PIPELINE_IID}"
+    - export IMAGE="harbor.bbg.pe/my-portfolio/ng-dota-shuffle:${VERSION}"
     - kubectl config use-context "$KUBE_CONTEXT"
-    - kubectl rollout restart deployment ng-dota-shuffle-deployment -n "$KUBE_NAMESPACE"
+    # Pin the exact build of this pipeline (a plain rollout restart keeps the previous tag)
+    - kubectl set image deployment/ng-dota-shuffle-deployment ng-dota-shuffle="${IMAGE}" -n "$KUBE_NAMESPACE"
+    - kubectl rollout status deployment/ng-dota-shuffle-deployment -n "$KUBE_NAMESPACE" --timeout=300s
 
 notify-prod:
   stage: notify
@@ -109,8 +113,12 @@ deploy-dev:
     - export KUBE_CONTEXT="ctx-development"
     - mkdir -p ~/.kube
     - echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
+    - export VERSION="1.0.${CI_PIPELINE_IID}"
+    - export IMAGE="harbor.bbg.pe/my-portfolio/ng-dota-shuffle:${VERSION}"
     - kubectl config use-context "$KUBE_CONTEXT"
-    - kubectl rollout restart deployment ng-dota-shuffle-deployment -n "$KUBE_NAMESPACE"
+    # Pin the exact build of this pipeline (a plain rollout restart keeps the previous tag)
+    - kubectl set image deployment/ng-dota-shuffle-deployment ng-dota-shuffle="${IMAGE}" -n "$KUBE_NAMESPACE"
+    - kubectl rollout status deployment/ng-dota-shuffle-deployment -n "$KUBE_NAMESPACE" --timeout=300s
 
 notify-dev:
   stage: notify
