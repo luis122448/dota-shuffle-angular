@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TEST_IMPORTS, TEST_PROVIDERS } from '../../../testing/test-helpers';
 
 import { FontIconComponent } from './font-icon.component';
 
@@ -8,7 +9,8 @@ describe('FontIconComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [FontIconComponent]
+      imports: TEST_IMPORTS,
+      providers: TEST_PROVIDERS
     });
     fixture = TestBed.createComponent(FontIconComponent);
     component = fixture.componentInstance;

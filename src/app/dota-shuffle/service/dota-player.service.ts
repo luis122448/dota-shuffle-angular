@@ -270,7 +270,8 @@ export class DotaPlayerDataSource {
   public disconnect() {}
 
   public onTest(isTest: boolean) {
-    if (isTest) {
+    // Seed sample players only once: the data source is a singleton
+    if (isTest && this.data.value.length === 0) {
       this.addPlayer('Player 1', 400);
       this.addPlayer('Player 2', 2600);
       this.addPlayer('Player 3', 1500);

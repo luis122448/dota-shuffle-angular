@@ -20,10 +20,8 @@ describe('AppComponent', () => {
     expect(app.title).toEqual('dota-shuffle');
   });
 
-  it('should render title', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('.content span')?.textContent).toContain('dota-shuffle app is running!');
+  it('should set the document title', () => {
+    TestBed.createComponent(AppComponent);
+    expect(document.title).toEqual('Dota Shuffle MMR');
   });
 });

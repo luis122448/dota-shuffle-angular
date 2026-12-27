@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TEST_IMPORTS, TEST_PROVIDERS } from '../../../testing/test-helpers';
 
 import { MetricsDashboardComponent } from './metrics-dashboard.component';
 
@@ -8,7 +9,8 @@ describe('MetricsDashboardComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [MetricsDashboardComponent]
+      imports: TEST_IMPORTS,
+      providers: TEST_PROVIDERS
     });
     fixture = TestBed.createComponent(MetricsDashboardComponent);
     component = fixture.componentInstance;

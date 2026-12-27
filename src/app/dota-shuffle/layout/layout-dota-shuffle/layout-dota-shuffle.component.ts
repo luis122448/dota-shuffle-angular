@@ -14,7 +14,7 @@ export class LayoutDotaShuffleComponent {
     private dialog: Dialog,
     private metricsService: MetricsService
   ) {
-    this.metricsService.patchMetrics(1,1)
+    this.metricsService.patchMetrics(1, 1).subscribe();
     this.dialog.open(DialogChangelogComponent, {
       width: '480px',
       height: '600px',

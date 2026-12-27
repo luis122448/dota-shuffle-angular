@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TEST_IMPORTS, TEST_PROVIDERS } from '../../../testing/test-helpers';
 
 import { ButtonStandardComponent } from './button-standard.component';
 
@@ -8,7 +9,8 @@ describe('ButtonStandardComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ ButtonStandardComponent ]
+      imports: TEST_IMPORTS,
+      providers: TEST_PROVIDERS
     })
     .compileComponents();
 
