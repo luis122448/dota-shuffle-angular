@@ -50,6 +50,8 @@ The application is deployed from the self-hosted **bbg.pe** platform. GitHub is 
 | `main` | `harbor.bbg.pe/my-portfolio/ng-dota-shuffle:1.0.<pipeline_iid>` and `:production` | automatic |
 | `develop` | `...:1.0.<pipeline_iid>` and `:development` | manual |
 
+CI/CD variables are defined at the **`portfolio` GitLab group** level: `DOCKER_REGISTRY_CLOUD`, `DOCKER_USERNAME_CLOUD`, `DOCKER_PASSWORD_CLOUD`, `DOCKER_PROJECT_CLOUD` (`my-portfolio`), `KUBE_NAMESPACE` (`my-portfolio`) and `KUBE_CONFIG` (base64 kubeconfig of the `gitlab-deployer` ServiceAccount, context `ctx-production`).
+
 1. `build-*` runs `build-release.sh`, which writes `src/environments/version.ts` and pushes the image to Harbor (arm64).
 2. `deploy-*` runs `kubectl set image` with the exact version of the pipeline and waits for `kubectl rollout status`.
 3. `notify-*` prints the URL to verify.

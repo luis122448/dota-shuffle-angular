@@ -28,9 +28,10 @@ build-prod:
     - export ENV_TAG="production"
     - echo "Version:" "${VERSION}"
     - echo "Environment:" "${ENV_TAG}"
-    - echo "${DOCKER_PASSWORD_CLOUD}" | docker login harbor.bbg.pe -u "${DOCKER_USERNAME_CLOUD}" --password-stdin
+    - for i in $(seq 1 30); do docker info >/dev/null 2>&1 && break; sleep 2; done
+    - echo "${DOCKER_PASSWORD_CLOUD}" | docker login "${DOCKER_REGISTRY_CLOUD}" -u "${DOCKER_USERNAME_CLOUD}" --password-stdin
     - chmod +x build-release.sh
-    - ./build-release.sh "${VERSION}" "${ENV_TAG}" arm64 harbor.bbg.pe my-portfolio
+    - ./build-release.sh "${VERSION}" "${ENV_TAG}" arm64 "${DOCKER_REGISTRY_CLOUD}" "${DOCKER_PROJECT_CLOUD}"
 
 deploy-prod:
   stage: deploy
@@ -38,17 +39,17 @@ deploy-prod:
   image: alpine/k8s:1.32.0
   environment:
     name: production
+    url: https://dota.bbg.pe
   needs: [build-prod]
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
   script:
     - set -e
-    - export KUBE_NAMESPACE="my-portfolio"
     - export KUBE_CONTEXT="ctx-production"
     - mkdir -p ~/.kube
     - echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
     - export VERSION="1.0.${CI_PIPELINE_IID}"
-    - export IMAGE="harbor.bbg.pe/my-portfolio/ng-dota-shuffle:${VERSION}"
+    - export IMAGE="${DOCKER_REGISTRY_CLOUD}/${DOCKER_PROJECT_CLOUD}/ng-dota-shuffle:${VERSION}"
     - kubectl config use-context "$KUBE_CONTEXT"
     # Pin the exact build of this pipeline (a plain rollout restart keeps the previous tag)
     - kubectl set image deployment/ng-dota-shuffle-deployment ng-dota-shuffle="${IMAGE}" -n "$KUBE_NAMESPACE"
@@ -93,9 +94,10 @@ build-dev:
     - export ENV_TAG="development"
     - echo "Version:" "${VERSION}"
     - echo "Environment:" "${ENV_TAG}"
-    - echo "${DOCKER_PASSWORD}" | docker login harbor.bbg.pe -u "${DOCKER_USERNAME}" --password-stdin
+    - for i in $(seq 1 30); do docker info >/dev/null 2>&1 && break; sleep 2; done
+    - echo "${DOCKER_PASSWORD_CLOUD}" | docker login "${DOCKER_REGISTRY_CLOUD}" -u "${DOCKER_USERNAME_CLOUD}" --password-stdin
     - chmod +x build-release.sh
-    - ./build-release.sh "${VERSION}" "${ENV_TAG}" arm64 harbor.bbg.pe my-portfolio
+    - ./build-release.sh "${VERSION}" "${ENV_TAG}" arm64 "${DOCKER_REGISTRY_CLOUD}" "${DOCKER_PROJECT_CLOUD}"
 
 deploy-dev:
   stage: deploy
@@ -109,12 +111,11 @@ deploy-dev:
     - if: $CI_COMMIT_BRANCH == "develop"
   script:
     - set -e
-    - export KUBE_NAMESPACE="my-portfolio"
     - export KUBE_CONTEXT="ctx-development"
     - mkdir -p ~/.kube
     - echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
     - export VERSION="1.0.${CI_PIPELINE_IID}"
-    - export IMAGE="harbor.bbg.pe/my-portfolio/ng-dota-shuffle:${VERSION}"
+    - export IMAGE="${DOCKER_REGISTRY_CLOUD}/${DOCKER_PROJECT_CLOUD}/ng-dota-shuffle:${VERSION}"
     - kubectl config use-context "$KUBE_CONTEXT"
     # Pin the exact build of this pipeline (a plain rollout restart keeps the previous tag)
     - kubectl set image deployment/ng-dota-shuffle-deployment ng-dota-shuffle="${IMAGE}" -n "$KUBE_NAMESPACE"
