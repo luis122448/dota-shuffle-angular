@@ -95,8 +95,6 @@ Nginx serves the Angular build and proxies the metrics backend. The URLs are inj
     docker-compose up -d
     ```
 
-> `Jenkinsfile` is legacy (old `hotfix` branch flow) and is no longer used for deployments.
-
 ## Local Docker Testing
 
 To build and test the Docker image locally using a local registry:
